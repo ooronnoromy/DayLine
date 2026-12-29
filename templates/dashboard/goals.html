@@ -1,0 +1,2 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'goals' %}">All</a></div>
+{% if goals %}<ul class="grid gap-4">{% for g in goals %}<li><div class="mb-1.5 flex justify-between gap-3"><a class="row-title hover:underline" href="{% url 'goal' g.pk %}">{{ g }}</a><span class="num text-sm font-semibold">{{ g.percent }}%</span></div>{% bar g.percent g.title %}</li>{% endfor %}</ul>{% else %}{% empty "target" "No goals yet" %}{% endif %}

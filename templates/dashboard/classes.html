@@ -1,0 +1,2 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'routine' %}">Routine</a></div>
+{% if classes %}<ul class="rows">{% for c in classes %}<li class="row"><div class="min-w-0 flex-1"><a class="row-title" href="{{ c.url }}">{{ c.title }}</a><span class="row-sub">{{ c.start|date:"D H:i" }} to {{ c.end|date:"H:i" }}{% if c.detail %} · {{ c.detail }}{% endif %}</span></div><span class="chip">{{ c.day|countdown }}</span></li>{% endfor %}</ul>{% else %}{% empty "clock" "No classes this week" %}{% endif %}

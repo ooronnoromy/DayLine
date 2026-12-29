@@ -1,0 +1,5 @@
+{% if filters.searchable or filters.bar %}<form class="filters no-print" method="get" role="search">{% if view %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
+{% if filters.searchable %}<input class="field" type="search" name="q" value="{{ filters.q }}" placeholder="Search" aria-label="Search this list">{% endif %}
+{% for f in filters.bar %}<select class="field" name="{{ f.name }}" aria-label="{{ f.label }}" data-submit><option value="">{{ f.label }}: all</option>{% for value, text in f.options %}<option value="{{ value }}" {% if value == f.chosen %}selected{% endif %}>{{ text }}</option>{% endfor %}</select>{% endfor %}
+{% if sorts %}<select class="field" name="sort" aria-label="Order" data-submit>{% for value, text in sorts.items %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>By {{ text|lower }}</option>{% endfor %}</select>{% endif %}
+<noscript><button class="btn btn-small">Apply</button></noscript>{% if filters.active %}<a class="link text-sm" href="{{ request.path }}{% if view %}?view={{ view }}{% endif %}">Clear</a>{% endif %}</form>{% endif %}

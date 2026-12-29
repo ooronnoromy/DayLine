@@ -1,0 +1,4 @@
+<div class="mb-4 flex items-start justify-between gap-3"><h2>{% if obj %}Edit {{ module.one }}{% else %}Add {{ module.one }}{% endif %}</h2><button type="button" class="icon-btn -mr-2 -mt-1" data-close aria-label="Close">{% icon "x" %}</button></div>
+{% include "core/fields.html" with dialog=True %}
+{% if obj and module.key == "events" and obj.repeat and request.GET.day %}<div class="mt-5 border-t pt-4"><p class="help mb-2">This event repeats. Saving changes every date.</p><button type="button" class="btn btn-quiet btn-small" data-post="{% url 'skip' obj.pk %}" data-body="day={{ request.GET.day }}">Skip only this date</button></div>{% endif %}
+{% if obj %}<div class="mt-4 flex gap-2 border-t pt-4"><button type="button" class="btn btn-quiet btn-small" data-post="{% url 'act' module.key obj.pk 'archive' %}">Archive</button><button type="button" class="btn btn-quiet btn-small" data-post="{% url 'act' module.key obj.pk 'delete' %}">Delete</button></div>{% endif %}

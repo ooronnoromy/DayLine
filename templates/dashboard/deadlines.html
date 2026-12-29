@@ -1,0 +1,2 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'calendar' %}">Calendar</a></div>
+{% if upcoming %}<ul class="rows">{% for u in upcoming|slice:":4" %}<li class="row"><div class="min-w-0 flex-1"><a class="row-title" href="{{ u.obj|link }}">{{ u.title }}</a><span class="row-sub">{{ u.kind }} · {{ u.when|date:"D j M, H:i" }}</span></div><span class="chip">{{ u.when|countdown }}</span></li>{% endfor %}</ul>{% else %}{% empty "flag" "No deadlines ahead" %}{% endif %}

@@ -1,0 +1,2 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'list' 'projects' %}">All</a></div>
+{% if projects %}<ul class="grid gap-4">{% for p in projects %}<li><div class="mb-1.5 flex justify-between gap-3"><a class="row-title hover:underline" href="{% url 'project' p.pk %}">{{ p }}</a><span class="num text-sm font-semibold">{{ p.percent|floatformat:0 }}%</span></div>{% bar p.percent p.name %}</li>{% endfor %}</ul>{% else %}{% empty "folder-kanban" "No active projects" %}{% endif %}

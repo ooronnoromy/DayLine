@@ -1,0 +1,5 @@
+<ul class="rows">{% for r in rows %}<li class="row {% if r.on and module.key != 'snippets' %}{% if module.toggle == 'done' %}is-done{% endif %}{% endif %}">
+{% if module.toggle %}<button type="button" class="check" aria-pressed="{{ r.on|yesno:'true,false' }}" aria-label="{{ module.toggle|capfirst }}: {{ r.obj }}" data-post="{% url 'act' module.key r.obj.pk 'toggle' %}">{% icon "check" 14 %}</button>{% endif %}
+<div class="min-w-0 flex-1"><a class="row-title" href="{{ r.link }}" {% if not module.object_page %}data-dialog{% endif %}>{{ r.obj }}</a>{% if r.detail %}<span class="row-sub">{{ r.detail }}</span>{% endif %}</div>
+{% if module.key == "assignments" and not r.on %}<span class="chip {% if r.obj.due_at < now %}chip-warn{% endif %}">{{ r.obj.due_at|countdown }}</span>{% endif %}
+{% if r.side %}<span class="num shrink-0 text-sm font-semibold">{{ r.side }}</span>{% endif %}{% record_menu module.key r.obj %}</li>{% endfor %}</ul>

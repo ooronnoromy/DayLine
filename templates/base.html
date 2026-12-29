@@ -1,0 +1,38 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="{{ prefs.theme|default:'auto' }}" data-motion="{% if prefs.reduced_motion %}off{% endif %}" style="font-size:{{ prefs.font_scale|default:100 }}%">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Dayline{% endblock %}{% block title_end %} · Dayline{% endblock %}</title>
+  <meta name="description" content="Plan your day, your studies and your projects.">
+  <meta name="csrf" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#E5E8CE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18241A" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dayline">
+  <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true},{"code":"...","swap":false,"error":true}]}'>
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="icon" href="{% static 'icons/logo.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+  <link rel="preload" href="{% static 'fonts/plus-jakarta-sans-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="wall-{{ prefs.wallpaper|default:'plain' }}" data-user="{% if user.is_authenticated %}{{ user.pk }}{% endif %}" {% if not user.is_authenticated %}data-signed-out="1"{% endif %} data-zone="{{ prefs.timezone|default:'Asia/Dhaka' }}">
+  {% block body %}{% endblock %}
+  <div class="toasts" aria-live="polite">
+    {% for message in messages %}<div class="toast {% if message.level_tag == 'error' %}error{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}"><span>{{ message }}</span></div>{% endfor %}
+  </div>
+  <dialog class="sheet" id="confirm" aria-labelledby="confirm-text" style="max-width:26rem"><form method="dialog" class="sheet-body">
+    <p id="confirm-text" class="mb-5 text-base"></p>
+    <div class="flex justify-end gap-2"><button class="btn btn-quiet" value="no">Cancel</button><button class="btn btn-danger" value="yes">Yes</button></div>
+  </form></dialog>
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'vendor/Sortable.min.js' %}" defer></script>
+  {% block libraries %}{% endblock %}
+  <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% static 'js/offline.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,4 @@
+{% extends "allauth/layouts/base.html" %}{% load dayline %}{% block head_title %}Your devices{% endblock %}
+{% block content %}<h1>Your devices</h1><p class="text-soft">Every place where you are signed in to Dayline.</p>
+<ul class="rows mt-4 border-t">{% for s in sessions %}<li class="row"><div class="min-w-0 flex-1"><span class="row-title">{{ s.user_agent|device }}</span><span class="row-sub">Signed in {{ s.created_at|date:"j M, H:i" }}, last used {{ s.last_seen_at|date:"j M, H:i" }}{% if s.ip %}, {{ s.ip }}{% endif %}</span></div>{% if s.is_current %}<span class="chip">This device</span>{% endif %}</li>{% endfor %}</ul>
+{% if session_count > 1 %}<form method="post" action="{% url 'usersessions_list' %}">{% csrf_token %}<button class="btn min-h-12 w-full">Sign out the other devices</button></form>{% else %}<p>You are not signed in anywhere else.</p>{% endif %}{% endblock %}

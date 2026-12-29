@@ -1,0 +1,15 @@
+{% extends "app.html" %}{% load static %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero"><div class="relative min-w-0"><p class="font-serif text-2xl">{{ greeting }}, {{ user.short_name }}.</p>
+<h1 class="hero-word"><span>Make</span> <span>today</span> <span>count.</span></h1>{% include "parts/botanical.html" %}</div>
+<div class="relative z-10 grid gap-2"><p class="flex items-baseline justify-between gap-3 border-b pb-2"><span class="font-semibold">{{ day|date:"l, j F" }}</span><time class="font-serif text-2xl" data-clock>{% now "H:i" %}</time></p>
+<p class="text-sm">{{ overview }}</p>
+<div><p class="mb-1.5 flex justify-between text-sm font-semibold"><span>Done today</span><span class="num">{{ done }} of {{ planned }}{% if planned %}, {{ percent }}%{% endif %}</span></p>{% bar percent "Done today" %}</div>
+<button type="button" class="btn mt-1" data-post="{% url 'ask' %}" data-body="text=Plan my day">{% icon "wand-sparkles" 16 %}Plan my day</button></div></section>
+<div class="mb-3 flex items-center justify-between gap-3">{% if arranging %}<p class="text-soft">Drag to move. Hidden parts stay off your dashboard.</p><a class="btn" href="{% url 'dashboard' %}">Done</a>{% else %}<span></span><a class="link text-sm font-semibold" href="?arrange=1">Arrange</a>{% endif %}</div>
+<div class="widgets {% if arranging %}arranging{% endif %}" {% if arranging %}data-arrange{% endif %}>
+{% for w in widgets %}{% if arranging or not w.hidden %}<section class="widget w{{ w.size }} {% if w.hidden %}off{% endif %}" data-widget="{{ w.key }}" aria-label="{{ w.title }}">
+{% if arranging %}<div class="mb-2 flex items-center gap-1"><button type="button" class="icon-btn" data-shift="-1" aria-label="Move {{ w.title }} earlier">{% icon "arrow-left" 16 %}</button><button type="button" class="icon-btn" data-shift="1" aria-label="Move {{ w.title }} later">{% icon "arrow-right" 16 %}</button><button type="button" class="btn btn-quiet btn-small ml-auto" data-hide>{% if w.hidden %}Show{% else %}Hide{% endif %}</button></div>{% endif %}
+{% include w.template with title=w.title %}</section>{% endif %}{% endfor %}</div>
+{{ chart|json_script:"week-chart" }}{% endblock %}
+{% block libraries %}<script src="{% static 'vendor/chart.min.js' %}" defer></script>{% endblock %}{% block scripts %}<script src="{% static 'js/charts.js' %}" defer></script>{% endblock %}

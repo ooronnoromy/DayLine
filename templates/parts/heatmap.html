@@ -1,0 +1,2 @@
+<div class="heat" role="img" aria-label="{{ label }} for the last {{ weeks|length }} weeks" tabindex="0"><div>{% for week in weeks %}{% for cell in week %}{% if cell %}<i class="l{{ cell.level }}" title="{{ cell.day|date:'D j M' }}: {{ cell.value }}{% if unit %} {{ unit }}{% endif %}"></i>{% else %}<i style="visibility:hidden"></i>{% endif %}{% endfor %}{% endfor %}</div></div>
+<p class="mt-2 flex items-center gap-1.5 text-xs text-soft">Less <span class="heat flex gap-[3px]"><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></span> More</p>

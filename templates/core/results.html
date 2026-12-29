@@ -1,0 +1,1 @@
+{% for g in groups %}<p class="nav-title px-3 pt-2">{{ g.module.title }}</p>{% for r in g.rows %}<a class="nav-link" href="{{ r.link }}">{% icon g.module.icon 18 %}<span class="min-w-0 truncate">{{ r.obj }}</span></a>{% endfor %}{% empty %}<p class="px-3 py-2 text-soft">Nothing found for “{{ words }}”.</p>{% endfor %}

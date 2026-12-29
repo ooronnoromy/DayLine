@@ -1,0 +1,16 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3*
+media/
+staticfiles/
+node_modules
+package-lock.json
+*.log
+backup*.dump
+.git
+.vscode/
+tests/
+*.md

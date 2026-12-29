@@ -1,0 +1,5 @@
+<details class="menu no-print"><summary class="icon-btn" aria-label="Options for {{ obj }}">{% icon "ellipsis" 19 %}</summary><div>
+<a href="{% url 'edit' key obj.pk %}{% if day %}?day={{ day|date:'Y-m-d' }}{% endif %}" data-dialog>{% icon "pencil" 16 %}Edit</a>
+{% if key == "tasks" %}<a href="{% url 'focus' %}?task={{ obj.pk }}">{% icon "timer" 16 %}Focus on it</a>{% endif %}
+<button type="button" data-post="{% url 'act' key obj.pk 'archive' %}">{% icon "archive" 16 %}Archive</button>
+<button type="button" data-post="{% url 'act' key obj.pk 'delete' %}">{% icon "trash-2" 16 %}Delete</button></div></details>

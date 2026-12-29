@@ -1,0 +1,57 @@
+# Needs SECRET_KEY and DB_PASSWORD in the .env file. Then: docker compose up --build
+x-app: &app
+  build: .
+  restart: unless-stopped
+  environment: &settings
+    DEBUG: "0"
+    HTTPS: "0" # this setup is for your own computer, without a certificate
+    SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+    ALLOWED_HOSTS: localhost,127.0.0.1
+    CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+    SITE_URL: http://localhost:8000
+    DATABASE_URL: postgres://dayline:${DB_PASSWORD:?Set DB_PASSWORD in .env}@db:5432/dayline
+    REDIS_URL: redis://redis:6379/0
+    MEDIA_ROOT: /data/media
+    ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-1}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    VAPID_CONTACT: ${VAPID_CONTACT:-mailto:owner@example.com}
+    EMAIL_HOST: ${EMAIL_HOST:-}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Dayline <dayline@localhost>}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    AI_API_KEY: ${AI_API_KEY:-}
+    AI_MODEL: ${AI_MODEL:-}
+  volumes: ["media:/data"]
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: dayline, POSTGRES_DB: dayline, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U dayline"], interval: 5s, retries: 12 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 10s
+      retries: 12
+  worker:
+    <<: *app
+    command: celery -A config worker --loglevel info --concurrency 2
+    depends_on: { web: { condition: service_healthy } }
+  beat:
+    <<: *app
+    command: celery -A config beat --loglevel info --schedule /tmp/beat
+    depends_on: { web: { condition: service_healthy } }
+
+volumes:
+  database:
+  media:

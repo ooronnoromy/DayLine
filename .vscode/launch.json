@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Run Dayline", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/manage.py", "args": ["runserver"], "django": true },
+    { "name": "Test Dayline", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/manage.py", "args": ["test"], "django": true }
+  ]
+}

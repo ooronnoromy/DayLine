@@ -1,0 +1,5 @@
+<form method="post" action="{{ request.get_full_path }}" {% if dialog %}hx-post="{{ request.get_full_path }}" hx-target="#modal-body"{% endif %} class="grid gap-4" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+{% for e in form.non_field_errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+{% for f in first %}{% include "parts/field.html" %}{% endfor %}
+{% if later %}<details {% if open_later %}open{% endif %}><summary class="link w-fit text-sm font-semibold">More options</summary><div class="mt-4 grid gap-4">{% for f in later %}{% include "parts/field.html" %}{% endfor %}</div></details>{% endif %}
+<div class="flex justify-end gap-2 pt-1">{% if dialog %}<button type="button" class="btn btn-quiet" data-close>Cancel</button>{% endif %}<button class="btn">Save</button></div></form>

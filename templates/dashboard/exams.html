@@ -1,0 +1,2 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'exams' %}">All</a></div>
+{% if exams %}<ul class="rows">{% for e in exams %}<li class="row"><div class="min-w-0 flex-1"><a class="row-title" href="{% url 'exam' e.pk %}">{{ e }}</a><span class="row-sub">{{ e.course }} · {{ e.starts_at|date:"D j M, H:i" }}</span></div><span class="chip">{{ e.starts_at|countdown }}</span></li>{% endfor %}</ul>{% else %}{% empty "file-clock" "No exams ahead" %}{% endif %}

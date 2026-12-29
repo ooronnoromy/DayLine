@@ -1,0 +1,2 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'analytics' %}">Analytics</a></div>
+{% if has_scores %}<div class="chart"><canvas role="img" aria-label="Productivity score for each day this week" data-chart="week-chart"></canvas></div>{% else %}{% empty "chart-no-axes-column" "No score yet" "Finish a task, study or keep a habit, and this week appears here." %}{% endif %}

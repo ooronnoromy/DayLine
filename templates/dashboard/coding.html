@@ -1,0 +1,2 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'coding' %}">Tracker</a></div>
+<p class="mb-3"><strong>{{ coding_week }}</strong> solved this week, <strong>{{ coding_streak }}</strong> day streak</p>{% heatmap coding_cells "solved" "Problems solved" %}

@@ -1,0 +1,2 @@
+{% extends "app.html" %}{% block title %}{{ module.one|capfirst }}{% endblock %}
+{% block content %}<header class="page-head"><h1>{% if obj %}Edit {{ module.one }}{% else %}Add {{ module.one }}{% endif %}</h1></header><section class="panel max-w-2xl">{% include "core/fields.html" %}</section>{% endblock %}

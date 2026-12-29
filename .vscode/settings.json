@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "python.terminal.activateEnvironment": true,
+  "files.associations": { "**/templates/**/*.html": "django-html" },
+  "files.exclude": { "**/__pycache__": true },
+  "css.lint.unknownAtRules": "ignore"
+}

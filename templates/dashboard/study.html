@@ -1,0 +1,3 @@
+<div class="panel-head"><h2>{{ title }}</h2><a class="link text-sm font-semibold" href="{% url 'study_planner' %}">Planner</a></div>
+<p class="figure">{{ study_today|duration }}</p><p class="mb-3 mt-1 text-soft">today, of {{ prefs.daily_study_minutes|duration }}</p>{% bar study_percent "Study today" %}
+<dl class="mt-auto grid grid-cols-2 pt-5"><div><dt class="text-sm text-soft">This week</dt><dd class="font-semibold">{{ study_week|duration }}</dd></div><div><dt class="text-sm text-soft">Streak</dt><dd class="font-semibold">{{ study_streak }} day{{ study_streak|pluralize }}</dd></div></dl>

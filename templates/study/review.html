@@ -1,0 +1,1 @@
+{% extends "app.html" %}{% load static %}{% block title %}Review{% endblock %}{% block content %}<header class="page-head"><h1>{% if deck %}{{ deck }}{% else %}Review{% endif %}</h1><a class="btn btn-quiet" href="{% if deck %}{% url 'deck' deck.pk %}{% else %}{% url 'decks' %}{% endif %}">Stop</a></header><div id="card">{% include "study/review_card.html" %}</div>{% endblock %}

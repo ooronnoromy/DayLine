@@ -1,0 +1,5 @@
+{% extends "app.html" %}{% load static %}{% block title %}Calendar{% endblock %}
+{% block content %}<header class="page-head"><h1>Calendar</h1><div class="actions no-print">{% add_button "events" "Event" "" %}<button type="button" class="icon-btn" data-print aria-label="Print or save as PDF">{% icon "printer" %}</button></div></header>
+<section class="panel min-w-0"><div data-calendar data-view="dayGridMonth" data-first="{{ prefs.week_start }}" data-weekend="{{ prefs.weekend }}" data-wake="{{ prefs.wake_time|date:'H:i' }}" data-sleep="{{ prefs.sleep_time|date:'H:i' }}"></div></section>
+<p class="mt-3 text-sm text-soft">Dark green is class time, light green is your own plan and the warm colour marks exams and deadlines. <a class="link" href="{% url "list" "events" %}">All events as a list</a>. To see this in Google Calendar or on your phone, turn on the private address in <a class="link" href="{% url "settings" %}#connections">Settings</a>.</p>{% endblock %}
+{% block libraries %}<script src="{% static 'vendor/fullcalendar.min.js' %}" defer></script>{% endblock %}{% block scripts %}<script src="{% static 'js/calendar.js' %}" defer></script>{% endblock %}
