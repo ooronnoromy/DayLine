@@ -74,7 +74,7 @@ It starts PostgreSQL, Redis, the website, a Celery worker and the scheduler, at 
 
 1. Put this folder in a GitHub repository, or install the Railway command-line tool and use `railway up` in this folder.
 2. Make a Railway project. Add the app, and add a **PostgreSQL** database.
-3. If this folder is not the top of the repository, set the app's **Root Directory** to the folder that holds `railway.json`.
+3. If this folder is not the top of the repository, set the app's **Root Directory** to the folder that holds `Dockerfile`. In the app's settings, set the **Healthcheck Path** to `/healthz` and its timeout to `180`.
 4. Add a **volume** to the app at `/data`. Uploaded files are kept there.
 5. Under **Variables**, add:
 
