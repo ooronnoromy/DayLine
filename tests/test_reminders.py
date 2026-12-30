@@ -199,6 +199,16 @@ class PhoneAlarms(Base):
         self.item.refresh_from_db()
         self.assertIsNotNone(self.item.ringing_since)
 
+    def test_the_app_can_be_downloaded_after_signing_in(self):
+        for page in ("/settings/", "/reminders/"):
+            self.assertContains(self.client.get(page), "/app/Dayline.apk")
+        reply = self.client.get("/app/Dayline.apk")
+        self.assertEqual(reply["Content-Type"], "application/vnd.android.package-archive")
+        self.assertIn('filename="Dayline.apk"', reply["Content-Disposition"])
+        self.assertTrue(b"".join(reply.streaming_content).startswith(b"PK"))
+        self.client.logout()
+        self.assertEqual(self.client.get("/app/Dayline.apk").status_code, 302)
+
     def test_bad_time_is_refused(self):
         key = self.alarms()["key"]
         for value in ("x", "", "9" * 30):

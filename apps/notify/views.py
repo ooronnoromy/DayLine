@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import ValidationError
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import FileResponse, Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -70,6 +70,18 @@ def reminder_stop(request, token):
     if item:
         stop_ringing(item, timezone.now())
     return JsonResponse({"ok": True})
+
+
+@login_required
+@require_GET
+def android_app(_request):
+    """The Android app. Its file is replaced for every new version, see the README."""
+    try:
+        file = open(settings.BASE_DIR / "downloads" / "Dayline.apk", "rb")
+    except FileNotFoundError:
+        raise Http404
+    return FileResponse(file, as_attachment=True, filename="Dayline.apk",
+                        content_type="application/vnd.android.package-archive")
 
 
 def alarm_user(request):

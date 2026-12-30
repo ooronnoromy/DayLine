@@ -116,6 +116,7 @@ urlpatterns = [
     path("reminders/", notify.reminders, name="reminders"),
     path("reminders/<int:pk>/done/", notify.reminder_done, name="reminder_done"),
     path("reminders/stop/<str:token>/", notify.reminder_stop, name="reminder_stop"),
+    path("app/Dayline.apk", notify.android_app, name="android_app"),
     path("reminders/alarms/", notify.alarm_list, name="alarms"),
     path("reminders/alarms/<int:pk>/close/", notify.alarm_close, name="alarm_close"),
     path("notifications/", notify.notifications, name="notifications"),

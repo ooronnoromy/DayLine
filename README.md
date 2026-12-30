@@ -115,7 +115,7 @@ cd android
 .\gradlew.bat assembleRelease
 ```
 
-The app is `android/app/build/outputs/apk/release/app-release.apk`. It is signed with `android/dayline.keystore` and `android/keystore.properties`. Git leaves these two out: **keep a private copy**, because an installed app can only be updated with the same key. Raise `versionCode` in `android/app/build.gradle` for each update.
+The app is `android/app/build/outputs/apk/release/app-release.apk`. It is signed with `android/dayline.keystore` and `android/keystore.properties`. Git leaves these two out: **keep a private copy**, because an installed app can only be updated with the same key. Raise `versionCode` in `android/app/build.gradle` for each update, and copy the new file to `downloads/Dayline.apk`: the website offers that one under Settings and Reminders.
 
 ## Features that need your own keys
 
