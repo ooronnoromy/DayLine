@@ -3,18 +3,23 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.core.exceptions import ValidationError
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from py_vapid import Vapid02
 from py_vapid.utils import b64urlencode
 
-from .models import PushDevice
-from .services import forget_device, is_push_service, push
+from apps.core.views import finished
+
+from .models import PushDevice, Reminder
+from .services import STOP_SALT, forget_device, is_push_service, push, stop_ringing
 
 
 def public_key():
@@ -23,6 +28,39 @@ def public_key():
         return ""
     return b64urlencode(Vapid02.from_string(settings.VAPID_PRIVATE_KEY).public_key.public_bytes(
         Encoding.X962, PublicFormat.UncompressedPoint))
+
+
+@login_required
+def reminders(request):
+    rows = Reminder.objects.mine(request.user)
+    waiting = rows.filter(done_at=None, missed=False)
+    return render(request, "notify/reminders.html", {
+        "ringing": waiting.exclude(ringing_since=None),
+        "coming": waiting.filter(ringing_since=None),
+        "past": rows.exclude(done_at=None, missed=False).order_by("-at")[:30],
+        "has_device": request.user.push_devices.exists()})
+
+
+@login_required
+@require_POST
+def reminder_done(request, pk):
+    item = get_object_or_404(Reminder.objects.mine(request.user), pk=pk)
+    if item.ringing_since or not item.repeat:
+        stop_ringing(item, timezone.now())
+    return finished(request, reverse("reminders"))
+
+
+@csrf_exempt  # sent by the phone without a page. The signed address is the permission.
+@require_POST
+def reminder_stop(request, token):
+    try:
+        pk, since = signing.loads(token, salt=STOP_SALT, max_age=86400)
+    except signing.BadSignature:
+        return HttpResponseBadRequest()
+    item = Reminder.objects.filter(pk=pk, ringing_since=parse_datetime(since)).first()
+    if item:
+        stop_ringing(item, timezone.now())
+    return JsonResponse({"ok": True})
 
 
 @login_required

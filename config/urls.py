@@ -113,6 +113,9 @@ urlpatterns = [
     path("assistant/ask/", assistant.ask, name="ask"),
     path("assistant/<int:pk>/", assistant.proposal, name="proposal"),
 
+    path("reminders/", notify.reminders, name="reminders"),
+    path("reminders/<int:pk>/done/", notify.reminder_done, name="reminder_done"),
+    path("reminders/stop/<str:token>/", notify.reminder_stop, name="reminder_stop"),
     path("notifications/", notify.notifications, name="notifications"),
     path("notifications/read/", notify.read, name="read_all"),
     path("notifications/<int:pk>/read/", notify.read, name="read"),

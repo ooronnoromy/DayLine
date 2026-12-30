@@ -88,6 +88,10 @@ MODULES = [
         ("kind", "category"), lambda e: join(when(e.start), e.location, e.get_repeat_display()
                                              if e.repeat else ""),
         lambda e: e.get_kind_display(), page="calendar"),
+    Module("reminders", "notify.Reminder", "Reminders", ["title", "at", "repeat", "note"],
+           "alarm-clock", ("title", "note"), ("repeat",),
+           lambda r: join(when(r.at), r.get_repeat_display() if r.repeat else "", r.note),
+           page="reminders", singular="reminder"),
     Module("event-changes", "planner.EventChange", "Moved events",
            ["event", "day", "cancelled", "start", "end"], parent="event"),
     Module("reviews", "planner.DayReview", "Day reviews",
@@ -251,4 +255,4 @@ BACKUP_ORDER = [
     "class-changes", "attendance", "assignments", "exams", "syllabus", "components", "marks",
     "problems", "milestones", "issues", "roadmaps", "steps", "snippets", "sessions", "decks",
     "cards", "habits", "habit-logs", "goals", "goal-steps", "notes", "journal", "recurring",
-    "transactions", "budgets", "savings", "debts", "wellness", "wellness-goals"]
+    "transactions", "budgets", "savings", "debts", "wellness", "wellness-goals", "reminders"]

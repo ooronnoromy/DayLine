@@ -23,5 +23,11 @@ def flag(name, default=False):
     return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
 
 
+def contact(value):
+    """Push services want an address like mailto:you@example.com. A plain email works too."""
+    value = value.strip()
+    return f"mailto:{value}" if "@" in value and ":" not in value else value
+
+
 def items(name):
     return [part.strip() for part in os.environ.get(name, "").split(",") if part.strip()]

@@ -7,10 +7,13 @@ from zoneinfo import ZoneInfo
 
 import requests
 from django.conf import settings
+from django.core import signing
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from py_vapid import VapidException
 from pywebpush import WebPushException, webpush
 
 from apps.academics.models import Assignment, Exam
@@ -19,14 +22,17 @@ from apps.core.dates import at, today
 from apps.finance.models import Debt, Recurring
 from apps.personal.models import Habit
 from apps.planner.models import Task
-from apps.planner.services import classes_between, events_between
+from apps.planner.services import classes_between, events_between, next_date
 from apps.study.models import FocusSession
 from apps.study.services import elapsed, finish
 
-from .models import Notification, PushDevice
+from .models import Notification, PushDevice, Reminder
 
 log = logging.getLogger("dayline")
 LATE = timedelta(minutes=15)
+RING_EVERY = timedelta(minutes=5)
+RING_FOR = timedelta(hours=1)
+STOP_SALT = "dayline.reminder.stop"
 PUSH_HOSTS = ("fcm.googleapis.com", "push.services.mozilla.com", "push.apple.com",
               "notify.windows.com")
 
@@ -43,7 +49,8 @@ def is_push_service(endpoint):
         host == known or host.endswith("." + known) for known in PUSH_HOSTS)
 
 
-def push(user, title, body, url):
+def push(user, title, body, url, topic="", **extra):
+    """`extra` goes to the service worker. A newer message replaces a waiting one of its topic."""
     if not (settings.VAPID_PRIVATE_KEY and user.preferences.push_reminders):
         return 0
     sent = 0
@@ -51,29 +58,31 @@ def push(user, title, body, url):
         try:
             webpush({"endpoint": device.endpoint,
                      "keys": {"p256dh": device.p256dh, "auth": device.auth}},
-                    json.dumps({"title": title, "body": body, "url": url}),
+                    json.dumps({"title": title, "body": body, "url": url, **extra}),
                     vapid_private_key=settings.VAPID_PRIVATE_KEY,
                     vapid_claims={"sub": settings.VAPID_CONTACT}, ttl=1800, timeout=10,
-                    headers={"Urgency": "high"})
+                    headers={"Urgency": "high", **({"Topic": topic} if topic else {})})
             sent += 1
         except WebPushException as error:
             if error.response is not None and error.response.status_code in (404, 410):
                 device.delete()
             else:
                 log.warning("A push service refused a message")
+        except VapidException as error:
+            log.error("Check VAPID_PRIVATE_KEY and VAPID_CONTACT: %s", error)
         except (requests.RequestException, ValueError, TypeError) as error:
             log.warning("Could not send a push message: %s", type(error).__name__)
     return sent
 
 
-def notify(user, key, title, body="", url="/"):
+def notify(user, key, title, body="", url="/", **extra):
     try:
         with transaction.atomic():
             Notification.objects.create(user=user, key=key[:120], title=title[:200],
                                         body=body[:300], url=url[:200])
     except IntegrityError:
         return False
-    push(user, title, body, url)
+    push(user, title, body, url, **extra)
     if user.preferences.email_reminders and settings.EMAIL_CONFIGURED:
         try:
             send_mail(title, f"{body}\n\n{settings.SITE_URL}{url}", None, [user.email])
@@ -139,6 +148,59 @@ def due_reminders(user, now):
                        reverse("finance"))
 
 
+def next_time(reminder, now):
+    """The first time after now that a repeating reminder is due, on the student's clock."""
+    local = timezone.localtime(reminder.at)
+    day, weekend = local.date(), reminder.user.preferences.weekend
+    while True:
+        day = next_date(day, reminder.repeat, weekend)
+        if at(day, local.time()) > now:
+            return at(day, local.time())
+
+
+def stop_ringing(reminder, now, missed=False):
+    """Closed by the student, or given up on. A repeating reminder waits for its next time."""
+    changes = {"ringing_since": None, "last_sent": None}
+    if not reminder.repeat:
+        changes |= {"missed": True} if missed else {"missed": False, "done_at": now}
+    return Reminder.objects.filter(
+        pk=reminder.pk, ringing_since=reminder.ringing_since).update(**changes)
+
+
+def ring(user, now):
+    """Start the reminders that are due, and repeat the ones nobody has closed yet."""
+    made = 0
+    for item in Reminder.objects.mine(user).filter(done_at=None, missed=False).filter(
+            Q(at__lte=now) | ~Q(ringing_since=None)).select_related("user__preferences"):
+        first = item.ringing_since is None
+        if not first and now - item.ringing_since >= RING_FOR:
+            stop_ringing(item, now, missed=True)
+            continue
+        # A little less than the pause, because the checks are not exactly a minute apart.
+        if not first and now - item.last_sent < RING_EVERY - timedelta(seconds=30):
+            continue
+        changes = {"last_sent": now}
+        if first:
+            changes["ringing_since"] = now
+            if item.repeat:
+                changes["at"] = next_time(item, now)
+        # Saved before sending. If it was closed a moment ago, nothing is sent.
+        if not Reminder.objects.filter(pk=item.pk, ringing_since=item.ringing_since,
+                                       last_sent=item.last_sent).update(**changes):
+            continue
+        since = now if first else item.ringing_since
+        body, url = item.note or "Reminder", reverse("reminders")
+        extra = {"topic": f"reminder-{item.pk}", "stay": True, "tag": f"reminder-{item.pk}",
+                 "stop": reverse("reminder_stop", args=[signing.dumps(
+                     [item.pk, since.isoformat()], salt=STOP_SALT)])}
+        if first:
+            made += notify(user, f"reminder-{item.pk}-{since.isoformat()}", item.title, body,
+                           url, **extra)
+        else:
+            push(user, item.title, body, url, **extra)
+    return made
+
+
 def run(now=None):
     """Send everything that is due. Called every minute by Celery or run_reminders."""
     now, made = now or timezone.now(), 0
@@ -153,6 +215,7 @@ def run(now=None):
                                "Time for a break." if session.kind == "focus"
                                else "Ready to start again?", reverse("focus"))
             try:
+                made += ring(user, now)
                 for reminder in due_reminders(user, now):
                     made += notify(user, *reminder)
             except Exception:  # one person's data must not stop everyone's reminders

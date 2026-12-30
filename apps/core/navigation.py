@@ -4,6 +4,7 @@ NAV = [
         ("dashboard", "Dashboard", "ড্যাশবোর্ড", "layout-dashboard"),
         ("my_day", "My day", "আমার দিন", "sun"),
         ("tasks", "Tasks", "কাজ", "list-checks"),
+        ("reminders", "Reminders", "রিমাইন্ডার", "alarm-clock"),
         ("calendar", "Calendar", "ক্যালেন্ডার", "calendar"),
         ("week", "Weekly planner", "সাপ্তাহিক পরিকল্পনা", "calendar-range")]),
     ("Academics", "পড়াশোনা", [

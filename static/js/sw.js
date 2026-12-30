@@ -32,12 +32,17 @@ self.addEventListener('push', (event) => {
   try { data = event.data.json(); } catch { /* show a plain message */ }
   event.waitUntil(self.registration.showNotification(data.title || 'Dayline', {
     body: data.body || '', icon: '/static/icons/icon-192.png', badge: '/static/icons/badge-96.png',
-    data: { url: data.url || '/' }, tag: (data.title || '') + (data.body || '') }));
+    data: { url: data.url || '/', stop: data.stop }, tag: data.tag || (data.title || '') + (data.body || ''),
+    // A reminder stays until it is closed, and makes a sound again each time it is repeated.
+    ...(data.stay ? { requireInteraction: true, renotify: true, vibrate: [300, 150, 300, 150, 300] } : {}) }));
 });
+const stop = ({ data }) => (data?.stop ? fetch(data.stop, { method: 'POST' }).catch(() => {}) : undefined);
+self.addEventListener('notificationclose', (event) => event.waitUntil(stop(event.notification)));
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = new URL(event.notification.data.url, location.origin);
   if (url.origin !== location.origin) return;
+  event.waitUntil(stop(event.notification));
   event.waitUntil(self.clients.matchAll({ type: 'window' }).then((all) => {
     const open = all.find((c) => 'focus' in c);
     return open ? open.navigate(url.href).then((c) => c && c.focus()) : self.clients.openWindow(url.href);

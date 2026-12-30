@@ -23,6 +23,7 @@ from apps.core.registry import MODULES
 from apps.developer.models import (CodingProblem, Issue, Milestone, Project, Roadmap,
                                    RoadmapStep, Snippet)
 from apps.finance.models import Budget, Debt, Recurring, SavingsGoal, Transaction
+from apps.notify.models import Reminder
 from apps.personal.models import Goal, GoalStep, Habit, HabitLog, JournalEntry, Note
 from apps.planner.models import Event, Subtask, Task
 from apps.study.models import Deck, Flashcard, FocusSession
@@ -209,6 +210,7 @@ class Filler:
                  repeat="weekdays")
         self.add(Event, title="Programming club", location="Room 205", start=self.at(2, 16),
                  end=self.at(2, 17, 30), repeat="weekly")
+        self.add(Reminder, title="Return the library book", at=self.at(1, 17))
 
     def personal(self):
         habits = [("Solve one coding problem", "", 1), ("Read 20 pages", "pages", 20),

@@ -147,11 +147,13 @@ class EveryModule(Base):
     def test_every_action_url_checks_the_owner(self):
         from apps.academics.models import ClassSlot, Course
         from apps.finance.models import Debt, Recurring
+        from apps.notify.models import Reminder
         from apps.personal.models import Habit
         from apps.planner.models import Event
         pairs = {"complete": Task, "add_subtask": Task, "log_habit": Habit, "pay": Recurring,
                  "settle": Debt, "set_grade": Course, "cancel_class": ClassSlot, "skip": Event,
-                 "save_note": Note, "note_cards": Note}
+                 "save_note": Note, "note_cards": Note,
+                 "reminder_done": Reminder}
         for name, model in pairs.items():
             with self.subTest(name):
                 theirs = model.objects.mine(self.other).first()
@@ -262,7 +264,7 @@ class Pages(Base):
              "/roadmaps/", "/snippets/", "/focus/", "/flashcards/", "/flashcards/review/",
              "/habits/", "/goals/", "/notes/", "/journal/", "/finance/", "/wellness/",
              "/analytics/", "/analytics/?range=year", "/reports/", "/reports/?kind=month",
-             "/reports/?format=csv", "/assistant/", "/notifications/", "/settings/", "/profile/",
+             "/reports/?format=csv", "/assistant/", "/reminders/", "/notifications/", "/settings/", "/profile/",
              "/archive/", "/archive/?show=deleted", "/search/?q=cse", "/welcome/", "/offline/",
              "/sw.js", "/manifest.webmanifest", "/healthz", "/accounts/email/",
              "/accounts/password/change/", "/accounts/sessions/", "/accounts/2fa/"]

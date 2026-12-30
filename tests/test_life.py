@@ -193,3 +193,20 @@ class Reminders(Base):
         with mock.patch("apps.notify.services.webpush", side_effect=gone):
             run()
         self.assertFalse(PushDevice.objects.exists())
+
+    def test_push_contact_may_be_a_plain_email(self):
+        from config.env import contact
+        self.assertEqual(contact("me@example.com"), "mailto:me@example.com")
+        for good in ("mailto:me@example.com", "https://dayline.example.com"):
+            self.assertEqual(contact(good), good)
+
+    @override_settings(VAPID_PRIVATE_KEY="key")
+    def test_a_bad_push_setting_does_not_stop_reminders(self):
+        from py_vapid import VapidException
+        PushDevice.objects.create(user=self.user, endpoint="https://fcm.googleapis.com/x",
+                                  p256dh="a", auth="b")
+        for title in ("One", "Two"):
+            Task.objects.create(user=self.user, title=title, remind_at=timezone.now())
+        with mock.patch("apps.notify.services.webpush", side_effect=VapidException("bad")):
+            run()
+        self.assertEqual(Notification.objects.count(), 2)

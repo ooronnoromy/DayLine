@@ -181,7 +181,7 @@ AI_BASE_URL = env.text("AI_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/"
 AI_API_KEY = env.text("AI_API_KEY")
 AI_MODEL = env.text("AI_MODEL")
 VAPID_PRIVATE_KEY = env.text("VAPID_PRIVATE_KEY")
-VAPID_CONTACT = env.text("VAPID_CONTACT", SITE_URL)
+VAPID_CONTACT = env.contact(env.text("VAPID_CONTACT", SITE_URL))
 
 # ---------- security ----------
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30

@@ -38,6 +38,7 @@ def keep_version(obj, title, body, gap_minutes=0):
 def save_form(form):
     """Save any module's form, with the extra steps some records need."""
     from apps.developer.models import Snippet
+    from apps.notify.models import Reminder
     from apps.personal.models import Goal
     from apps.planner.models import Task
     from apps.planner.services import finish_task
@@ -52,6 +53,9 @@ def save_form(form):
                               - obj.paused_seconds)
     if isinstance(obj, Goal):
         obj.completed_at = (obj.completed_at or timezone.now()) if obj.done else None
+    if isinstance(obj, Reminder) and old and old.at != obj.at:  # a new time starts it again
+        obj.ringing_since = obj.last_sent = obj.done_at = None
+        obj.missed = False
     obj = form.save()
     if isinstance(obj, Snippet) and old and (old.code != obj.code or old.title != obj.title):
         keep_version(obj, old.title, old.code)

@@ -218,7 +218,7 @@ step('no page is wider than the phone', async (_page, context) => {
   for (const path of ['/', '/my-day/', '/week/', '/calendar/', '/tasks/', '/tasks/?view=board', '/tasks/?view=matrix',
     '/university/', '/routine/', '/exams/', '/cgpa/', '/study/', '/coding/', '/list/projects/', '/roadmaps/', '/snippets/',
     '/habits/', '/goals/', '/notes/', '/journal/', '/finance/', '/wellness/', '/focus/', '/analytics/', '/reports/',
-    '/assistant/', '/notifications/', '/archive/', '/settings/', '/profile/', '/accounts/2fa/', '/accounts/sessions/']) {
+    '/assistant/', '/reminders/', '/notifications/', '/archive/', '/settings/', '/profile/', '/accounts/2fa/', '/accounts/sessions/']) {
     await go(page, path);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) wide.push(path);
   }
