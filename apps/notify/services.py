@@ -148,9 +148,9 @@ def due_reminders(user, now):
                        reverse("finance"))
 
 
-def next_time(reminder, now):
+def next_time(reminder, now, start=None):
     """The first time after now that a repeating reminder is due, on the student's clock."""
-    local = timezone.localtime(reminder.at)
+    local = timezone.localtime(start or reminder.at)
     day, weekend = local.date(), reminder.user.preferences.weekend
     while True:
         day = next_date(day, reminder.repeat, weekend)
@@ -165,6 +165,36 @@ def stop_ringing(reminder, now, missed=False):
         changes |= {"missed": True} if missed else {"missed": False, "done_at": now}
     return Reminder.objects.filter(
         pk=reminder.pk, ringing_since=reminder.ringing_since).update(**changes)
+
+
+def alarms(user, now, days=14, limit=100):
+    """Every coming alarm as (reminder, time), so the phone can ring without internet."""
+    end, found = now + timedelta(days=days), []
+    for item in Reminder.objects.mine(user).filter(
+            done_at=None, missed=False).select_related("user__preferences"):
+        moment = item.at
+        if moment <= now and item.repeat:
+            moment = next_time(item, now)
+        while now < moment and (moment < end or not item.repeat):
+            found.append((item, moment))
+            if not item.repeat:
+                break
+            moment = next_time(item, moment, moment)
+    return sorted(found, key=lambda pair: pair[1])[:limit]
+
+
+def close_alarm(item, moment, now):
+    """The phone closed the alarm of this moment, perhaps before the server began to ring."""
+    if not item.repeat:
+        if item.at == moment and not item.done_at:
+            Reminder.objects.filter(pk=item.pk, at=moment).update(
+                done_at=now, missed=False, ringing_since=None, last_sent=None)
+    elif item.ringing_since:
+        if item.ringing_since < next_time(item, moment, moment):
+            stop_ringing(item, now)
+    elif item.at == moment:
+        Reminder.objects.filter(pk=item.pk, at=moment, ringing_since=None).update(
+            at=next_time(item, max(moment, now)))
 
 
 def ring(user, now):

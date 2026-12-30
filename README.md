@@ -102,6 +102,21 @@ Phones allow notifications only on `https://` addresses. They also need a key, w
 .\.venv\Scripts\python.exe manage.py make_push_key
 ```
 
+## Android app with full-screen alarms
+
+The `android` folder is an Android app (Android 10 or newer) that shows your Dayline and rings for your reminders like an alarm clock, also on the lock screen and without internet. It looks for reminders added on other devices about every 15 minutes, and at once when you open it.
+
+Put your address in `android/gradle.properties`, then build it with Android Studio, or:
+
+```powershell
+cd android
+```
+```powershell
+.\gradlew.bat assembleRelease
+```
+
+The app is `android/app/build/outputs/apk/release/app-release.apk`. It is signed with `android/dayline.keystore` and `android/keystore.properties`. Git leaves these two out: **keep a private copy**, because an installed app can only be updated with the same key. Raise `versionCode` in `android/app/build.gradle` for each update.
+
 ## Features that need your own keys
 
 Everything else works without them. The names are explained in `.env.example`.

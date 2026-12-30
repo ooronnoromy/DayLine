@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cream">#E5E8CE</color>
+    <color name="green">#344A30</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:colorAccent">@color/green</item>
+        <item name="android:colorPrimary">@color/green</item>
+    </style>
+</resources>

@@ -14,3 +14,4 @@ backup*.dump
 .vscode/
 tests/
 *.md
+android/

@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+*.apk
+# The signing key. Keep a copy somewhere safe: without it the installed app cannot be updated.
+*.keystore
+keystore.properties

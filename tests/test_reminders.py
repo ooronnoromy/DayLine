@@ -121,3 +121,93 @@ class PersonalReminders(Base):
         page = self.client.get("/reminders/")
         for text in ("Ringing now", "Ring me", "Coming up", "Much later"):
             self.assertContains(page, text)
+
+
+class PhoneAlarms(Base):
+    """The Android app rings by itself. It reads the times and reports what was closed."""
+
+    def setUp(self):
+        super().setUp()
+        self.start = timezone.now().replace(second=0, microsecond=0) + timedelta(hours=1)
+        self.item = Reminder.objects.create(user=self.user, title="Call", at=self.start)
+        self.phone = Client(enforce_csrf_checks=True)  # no session, only the key
+
+    def alarms(self):
+        return self.client.get("/reminders/alarms/").json()
+
+    def close(self, item, moment, key=None):
+        return self.phone.post(f"/reminders/alarms/{item.pk}/close/",
+                               {"at": int(moment.timestamp() * 1000)},
+                               HTTP_X_ALARM_KEY=key or self.alarms()["key"])
+
+    def test_key_works_without_a_session_and_shows_only_my_reminders(self):
+        Reminder.objects.create(user=self.other, title="Secret", at=self.start)
+        key = self.alarms()["key"]
+        reply = self.phone.get("/reminders/alarms/", HTTP_X_ALARM_KEY=key).json()
+        self.assertEqual([(a["id"], a["title"], a["at"]) for a in reply["alarms"]],
+                         [(self.item.pk, "Call", int(self.start.timestamp() * 1000))])
+
+    def test_no_key_a_wrong_key_and_an_old_password_are_refused(self):
+        key = self.alarms()["key"]
+        self.assertEqual(self.phone.get("/reminders/alarms/").status_code, 401)
+        self.assertEqual(self.phone.get("/reminders/alarms/",
+                                        HTTP_X_ALARM_KEY="wrong").status_code, 401)
+        self.user.set_password("Another-pass-99")
+        self.user.save()
+        self.assertEqual(self.phone.get("/reminders/alarms/",
+                                        HTTP_X_ALARM_KEY=key).status_code, 401)
+
+    def test_closing_needs_the_key_and_the_owner(self):
+        url = f"/reminders/alarms/{self.item.pk}/close/"
+        self.assertEqual(self.client.post(url, {"at": 1}).status_code, 401)
+        self.client.force_login(self.other)
+        self.assertEqual(self.close(self.item, self.start).status_code, 404)
+
+    def test_closing_a_single_one_finishes_it(self):
+        self.assertEqual(self.close(self.item, self.start).status_code, 200)
+        self.item.refresh_from_db()
+        self.assertIsNotNone(self.item.done_at)
+        self.assertEqual(self.alarms()["alarms"], [])
+
+    def test_closing_an_old_time_does_not_finish_a_moved_one(self):
+        self.close(self.item, self.start - timedelta(days=1))
+        self.item.refresh_from_db()
+        self.assertIsNone(self.item.done_at)
+
+    def test_repeating_gives_two_weeks_of_alarms(self):
+        Reminder.objects.filter(pk=self.item.pk).update(repeat="daily")
+        times = [a["at"] for a in self.alarms()["alarms"]]
+        self.assertEqual(len(times), 14)
+        self.assertEqual(times[1] - times[0], 86400000)
+
+    def test_closing_a_repeating_one_before_the_server_rings(self):
+        Reminder.objects.filter(pk=self.item.pk).update(repeat="daily")
+        self.close(self.item, self.start)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.at, self.start + timedelta(days=1))
+        self.assertIsNone(self.item.done_at)
+
+    def test_closing_a_repeating_one_that_rings_and_a_late_close(self):
+        Reminder.objects.filter(pk=self.item.pk).update(repeat="daily")
+        run(self.start)
+        self.close(self.item, self.start)
+        self.item.refresh_from_db()
+        self.assertIsNone(self.item.ringing_since)
+        self.assertEqual(self.item.at, self.start + timedelta(days=1))
+        run(self.start + timedelta(days=1))
+        self.close(self.item, self.start)  # the phone was offline and reports yesterday's again
+        self.item.refresh_from_db()
+        self.assertIsNotNone(self.item.ringing_since)
+
+    def test_bad_time_is_refused(self):
+        key = self.alarms()["key"]
+        for value in ("x", "", "9" * 30):
+            reply = self.phone.post(f"/reminders/alarms/{self.item.pk}/close/", {"at": value},
+                                    HTTP_X_ALARM_KEY=key)
+            self.assertEqual(reply.status_code, 400)
+
+    def test_the_app_does_not_ask_for_browser_notifications(self):
+        self.assertContains(self.client.get("/reminders/"), "Turn on notifications")
+        page = self.client.get("/reminders/", HTTP_USER_AGENT="Chrome DaylineApp/1.0")
+        self.assertNotContains(page, "Turn on notifications")
+        self.assertContains(page, "dayline://alarms")
